@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presupuesto Argentina 2026</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Crimson+Text:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Crimson Text', serif;
+            background-color: #1f1f54;
+            min-height: 100vh;
+            color: #f8fafc;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(255, 215, 0, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 215, 0, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 40% 60%, rgba(255, 215, 0, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #ffd700, transparent);
+            border-radius: 2px;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 50%, #ffd700 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            letter-spacing: 2px;
+        }
+
+        .header p {
+            font-size: 1.3rem;
+            color: #e2e8f0;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .crown {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.5));
+        }
+
+        .metrics-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .metric-card {
+            background: linear-gradient(145deg, rgba(30, 58, 138, 0.8), rgba(30, 64, 175, 0.6));
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 215, 0, 0.2);
+            backdrop-filter: blur(10px);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .metric-card:hover::before {
+            left: 100%;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 
+                0 15px 40px rgba(0, 0, 0, 0.4),
+                0 0 30px rgba(255, 215, 0, 0.2),
+                inset 0 1px 0 rgba(255, 215, 0, 0.3);
+            border-color: rgba(255, 215, 0, 0.6);
+        }
+
+        .metric-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: #ffd700;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 700;
+        }
+
+        .metric-card .value {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+            color: #f8fafc;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .metric-card .subtitle {
+            font-size: 1rem;
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 35px;
+            margin-bottom: 40px;
+        }
+
+        .chart-container {
+            background: linear-gradient(145deg, rgba(30, 58, 138, 0.9), rgba(30, 64, 175, 0.7));
+            border: 2px solid rgba(255, 215, 0, 0.4);
+            border-radius: 25px;
+            padding: 35px;
+            box-shadow: 
+                0 12px 40px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 215, 0, 0.2);
+            backdrop-filter: blur(15px);
+            position: relative;
+        }
+
+        .chart-container::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: 20px;
+            pointer-events: none;
+        }
+
+        .chart-container h2 {
+            font-family: 'Playfair Display', serif;
+            text-align: center;
+            margin-bottom: 25px;
+            color: #ffd700;
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 420px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #1e3a8a;
+            border: none;
+            border-radius: 30px;
+            padding: 12px 24px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: 'Playfair Display', serif;
+            transition: all 0.3s ease;
+            z-index: 10;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .back-button:hover {
+            background: linear-gradient(135deg, #ffed4e, #ffd700);
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
+        }
+
+        .back-button.hidden {
+            display: none;
+        }
+
+        .detail-info {
+            background: linear-gradient(145deg, rgba(30, 58, 138, 0.9), rgba(30, 64, 175, 0.7));
+            border: 2px solid rgba(255, 215, 0, 0.4);
+            border-radius: 25px;
+            padding: 35px;
+            box-shadow: 
+                0 12px 40px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 215, 0, 0.2);
+            backdrop-filter: blur(15px);
+            grid-column: 1 / -1;
+            position: relative;
+        }
+
+        .detail-info::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: 20px;
+            pointer-events: none;
+        }
+
+        .detail-info h2 {
+            font-family: 'Playfair Display', serif;
+            color: #ffd700;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .detail-item {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 215, 0, 0.05));
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            border-left: 4px solid #ffd700;
+            transition: all 0.3s ease;
+        }
+
+        .detail-item:hover {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), rgba(255, 215, 0, 0.08));
+            border-color: rgba(255, 215, 0, 0.5);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .detail-item h4 {
+            font-family: 'Playfair Display', serif;
+            color: #ffd700;
+            margin-bottom: 12px;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .detail-item .amount {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #f8fafc;
+            margin-bottom: 8px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .detail-item .percentage {
+            color: #cbd5e1;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .detail-item p {
+            margin-top: 12px;
+            font-size: 1rem;
+            color: #e2e8f0;
+            line-height: 1.6;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+
+        .legend-color {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .footer {
+            text-align: center;
+            color: #cbd5e1;
+            margin-top: 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .footer p {
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .metrics-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="crown">🇦🇷</div>
+            <h1>Presupuesto Nacional 2026</h1>
+            <p>República Argentina</p>
+            <h3>[ARS]</h3>
+        </div>
+
+        <!-- Key Metrics -->
+        <div class="metrics-row">
+            <div class="metric-card">
+                <h3>Total Gastos</h3>
+                <div class="value">148.1 billones</div>
+            </div>
+            <div class="metric-card">
+                <h3>Total Recursos</h3>
+                <div class="value">148.3 billones</div>
+            </div>
+            <div class="metric-card">
+                <h3>Superávit Fiscal</h3>
+                <div class="value">226.5 mil millones</div>
+            </div>
+            <div class="metric-card">
+                <h3>Gastos Figurativos</h3>
+                <div class="value">20.7 billones</div>
+            </div>
+        </div>
+
+        <!-- Main Charts -->
+        <div class="main-content">
+            <div class="chart-container">
+                <button class="back-button hidden" onclick="showMainChart()">← Volver al Resumen</button>
+                <h2 id="chart-title">Distribución del Gasto por Finalidad</h2>
+                <div class="chart-wrapper">
+                    <canvas id="mainChart"></canvas>
+                </div>
+                <div class="legend" id="chart-legend"></div>
+            </div>
+
+            <div class="chart-container">
+                <h2>Balance Fiscal 2026</h2>
+                <div class="chart-wrapper">
+                    <canvas id="resourcesChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detail Information -->
+        <div class="detail-info">
+            <h2>⚜️ Análisis del Presupuesto</h2>
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <h4>🏥 Servicios Sociales</h4>
+                    <div class="amount">106.5 billones</div>
+                    <div class="percentage">71.9% del presupuesto total</div>
+                    <p>
+                        Incluye seguridad social, salud pública, educación nacional y programas de asistencia social. 
+                        Representa la mayor inversión del Estado en el bienestar ciudadano.
+                    </p>
+                </div>
+                <div class="detail-item">
+                    <h4>💰 Deuda Pública</h4>
+                    <div class="amount">14.1 billones</div>
+                    <div class="percentage">9.5% del presupuesto total</div>
+                    <p>
+                        Servicio de la deuda nacional, incluyendo intereses, amortizaciones y comisiones. 
+                        Compromiso fiscal para mantener la credibilidad financiera del país.
+                    </p>
+                </div>
+                <div class="detail-item">
+                    <h4>🏗️ Servicios Económicos</h4>
+                    <div class="amount">11.5 billones</div>
+                    <div class="percentage">7.7% del presupuesto total</div>
+                    <p>
+                        Inversión en infraestructura, energía, transporte y desarrollo económico. 
+                        Pilares fundamentales para el crecimiento y la competitividad nacional.
+                    </p>
+                </div>
+                <div class="detail-item">
+                    <h4>🏛️ Administración Gubernamental</h4>
+                    <div class="amount">8.9 billones</div>
+                    <div class="percentage">6.0% del presupuesto total</div>
+                    <p>
+                        Funcionamiento del aparato estatal, incluyendo personal, operaciones y 
+                        servicios administrativos esenciales para la gestión pública.
+                    </p>
+                </div>
+                <div class="detail-item">
+                    <h4>🛡️ Defensa y Seguridad</h4>
+                    <div class="amount">7.1 billones</div>
+                    <div class="percentage">4.8% del presupuesto total</div>
+                    <p>
+                        Fuerzas armadas, seguridad interior y defensa nacional. 
+                        Protección de la soberanía territorial y la seguridad ciudadana.
+                    </p>
+                </div>
+                <div class="detail-item">
+                    <h4>📈 Resultado Fiscal</h4>
+                    <div class="amount" style="color: #ffd700;">Superavitario</div>
+                    <div class="percentage">+226.5 mil millones de pesos</div>
+                    <p>
+                        Balance positivo entre recursos y gastos del Estado, demostrando 
+                        una gestión fiscal responsable y equilibrada para el ejercicio 2026.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p><a href="https://www.economia.gob.ar/onp/documentos/presutexto/proy2026/ley/pdf/proy2026.pdf" style="color: #ffd700; text-decoration: underline;">Proyecto de Ley de Presupuesto Nacional 2026</a> - República Argentina</p>
+            <p>Ejercicio Fiscal 2026 • <span style="color: #28a745;">Aprobado por el Congreso.</span></p>
+        </div>
+    </div>
+
+    <script>
+        // Datos del presupuesto (en billones del sistema largo)
+        const mainData = {
+            labels: ['Servicios Sociales', 'Deuda Pública', 'Servicios Económicos', 'Administración', 'Defensa y Seguridad'],
+            datasets: [{
+                data: [106.5, 14.1, 11.5, 8.9, 7.1],
+                backgroundColor: [
+                    '#ffd700',  // Dorado
+                    '#ff6b35',  // Naranja imperial
+                    '#4ecdc4',  // Turquesa
+                    '#45b7d1',  // Azul claro
+                    '#96ceb4'   // Verde menta
+                ],
+                borderWidth: 3,
+                borderColor: '#1e3a8a',
+                hoverBorderWidth: 4,
+                hoverBorderColor: '#ffd700'
+            }]
+        };
+
+        // Datos detallados por categoría (en billones del sistema largo)
+        const detailData = {
+            'Servicios Sociales': {
+                labels: ['Seguridad Social', 'Salud', 'Educación', 'Promoción Social', 'Otros Servicios'],
+                datasets: [{
+                    data: [75.2, 15.8, 10.3, 3.7, 1.5],
+                    backgroundColor: ['#ffd700', '#ffed4e', '#fff59d', '#fffde7', '#f9fbe7'],
+                    borderWidth: 2,
+                    borderColor: '#1e3a8a'
+                }]
+            },
+            'Deuda Pública': {
+                labels: ['Intereses', 'Amortizaciones', 'Comisiones', 'Otros Gastos'],
+                datasets: [{
+                    data: [8.5, 4.2, 0.9, 0.5],
+                    backgroundColor: ['#ff6b35', '#ff8a65', '#ffab91', '#ffccbc'],
+                    borderWidth: 2,
+                    borderColor: '#1e3a8a'
+                }]
+            },
+            'Servicios Económicos': {
+                labels: ['Energía', 'Transporte', 'Comunicaciones', 'Agricultura', 'Industria'],
+                datasets: [{
+                    data: [4.8, 3.2, 1.5, 1.2, 0.8],
+                    backgroundColor: ['#4ecdc4', '#80deea', '#b2ebf2', '#e0f2f1', '#f1f8e9'],
+                    borderWidth: 2,
+                    borderColor: '#1e3a8a'
+                }]
+            },
+            'Administración': {
+                labels: ['Personal', 'Funcionamiento', 'Transferencias', 'Inversión', 'Otros'],
+                datasets: [{
+                    data: [5.2, 2.1, 0.8, 0.5, 0.3],
+                    backgroundColor: ['#45b7d1', '#64b5f6', '#90caf9', '#bbdefb', '#e3f2fd'],
+                    borderWidth: 2,
+                    borderColor: '#1e3a8a'
+                }]
+            },
+            'Defensa y Seguridad': {
+                labels: ['Personal Militar', 'Equipamiento', 'Operaciones', 'Infraestructura', 'Otros'],
+                datasets: [{
+                    data: [4.2, 1.5, 0.8, 0.4, 0.2],
+                    backgroundColor: ['#96ceb4', '#a5d6a7', '#c8e6c9', '#dcedc8', '#f1f8e9'],
+                    borderWidth: 2,
+                    borderColor: '#1e3a8a'
+                }]
+            }
+        };
+
+        const resourcesData = {
+            labels: ['Recursos', 'Gastos'],
+            datasets: [{
+                data: [148.3, 148.1],
+                backgroundColor: ['#ffd700', '#4ecdc4'],
+                borderWidth: 3,
+                borderColor: '#1e3a8a'
+            }]
+        };
+
+        let mainChart, resourcesChart;
+        let currentView = 'main';
+
+        // Configuración común para los gráficos
+        const chartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(30, 58, 138, 0.95)',
+                    titleColor: '#ffd700',
+                    bodyColor: '#f8fafc',
+                    borderColor: '#ffd700',
+                    borderWidth: 1,
+                    titleFont: {
+                        family: 'Playfair Display',
+                        size: 14,
+                        weight: 'bold'
+                    },
+                    bodyFont: {
+                        family: 'Crimson Text',
+                        size: 13
+                    },
+                    callbacks: {
+                        label: function(context) {
+                            const label = context.label || '';
+                            const value = context.parsed;
+                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            const percentage = ((value / total) * 100).toFixed(1);
+                            return `${label}: ${value} billones (${percentage}%)`;
+                        }
+                    }
+                }
+            },
+            onClick: function(event, elements) {
+                if (elements.length > 0 && currentView === 'main') {
+                    const index = elements[0].index;
+                    const category = mainData.labels[index];
+                    showDetailChart(category);
+                }
+            }
+        };
+
+        // Inicializar gráficos
+        function initCharts() {
+            const mainCtx = document.getElementById('mainChart').getContext('2d');
+            const resourcesCtx = document.getElementById('resourcesChart').getContext('2d');
+
+            mainChart = new Chart(mainCtx, {
+                type: 'doughnut',
+                data: mainData,
+                options: {
+                    ...chartOptions,
+                    cutout: '50%'
+                }
+            });
+
+            resourcesChart = new Chart(resourcesCtx, {
+                type: 'doughnut',
+                data: resourcesData,
+                options: {
+                    ...chartOptions,
+                    cutout: '60%',
+                    onClick: null
+                }
+            });
+
+            updateLegend(mainData);
+        }
+
+        // Mostrar gráfico de detalle
+        function showDetailChart(category) {
+            if (detailData[category]) {
+                currentView = 'detail';
+                document.querySelector('.back-button').classList.remove('hidden');
+                document.getElementById('chart-title').textContent = `Detalle Imperial: ${category}`;
+                
+                mainChart.data = detailData[category];
+                mainChart.update();
+                updateLegend(detailData[category]);
+            }
+        }
+
+        // Volver al gráfico principal
+        function showMainChart() {
+            currentView = 'main';
+            document.querySelector('.back-button').classList.add('hidden');
+            document.getElementById('chart-title').textContent = 'Distribución del Gasto por Finalidad';
+            
+            mainChart.data = mainData;
+            mainChart.update();
+            updateLegend(mainData);
+        }
+
+        // Actualizar leyenda
+        function updateLegend(data) {
+            const legendContainer = document.getElementById('chart-legend');
+            legendContainer.innerHTML = '';
+            
+            data.labels.forEach((label, index) => {
+                const legendItem = document.createElement('div');
+                legendItem.className = 'legend-item';
+                
+                const color = data.datasets[0].backgroundColor[index];
+                const value = data.datasets[0].data[index];
+                
+                legendItem.innerHTML = `
+                    <div class="legend-color" style="background-color: ${color}"></div>
+                    <span>${label}: ${value} billones</span>
+                `;
+                
+                legendContainer.appendChild(legendItem);
+            });
+        }
+
+        // Inicializar cuando se carga la página
+        document.addEventListener('DOMContentLoaded', function() {
+            initCharts();
+        });
+    </script>
+</body>
+</html>
